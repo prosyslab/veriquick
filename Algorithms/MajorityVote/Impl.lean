@@ -130,4 +130,46 @@ theorem majority_correct : Correct majority := by
     simp [candIsM]
     omega
 
+/-! ## Time complexity -/
+
+/-- Each vote costs at most seven ticks: four when `lead = 0`, seven otherwise.
+The empty list costs two. -/
+theorem candidate_timed_linear (cand lead : Nat) (xs : List Nat) :
+    (candidate_timed cand lead xs).cost ≤ 7 * xs.length + 2 := by
+  fun_induction candidate cand lead xs <;> simp_all [candidate_timed, natEq] <;> omega
+
+/-- Each vote costs five ticks, whether or not it is a vote for `m`. The empty
+list costs two. -/
+theorem margin_timed_cost (m : Nat) (xs : List Nat) :
+    (margin_timed m xs).cost = 5 * xs.length + 2 := by
+  induction xs with
+  | nil => simp [margin_timed]
+  | cons x xs ih =>
+    simp only [TimeM.cost] at ih
+    by_cases voteForM : x = m <;> simp [margin_timed, natEq, voteForM, ih] <;> omega
+
+/-- The two passes, plus four ticks: the call, the comparison, the branch and
+the result. -/
+theorem majority_timed_cost (xs : List Nat) :
+    (majority_timed xs).cost =
+      (candidate_timed 0 0 xs).cost + (margin_timed (candidate 0 0 xs) xs).cost + 4 := by
+  by_cases positive : intLt 0 (margin_timed (candidate 0 0 xs) xs).1 = true <;>
+    simp [majority_timed, candidate_timed_value, positive] <;> omega
+
+theorem majority_timed_bound (xs : List Nat) :
+    (majority_timed xs).cost ≤ 12 * xs.length + 8 := by
+  have candidateCost := candidate_timed_linear 0 0 xs
+  have marginCost := margin_timed_cost (candidate 0 0 xs) xs
+  rw [majority_timed_cost]
+  omega
+
+/-- For a nonempty list, `12 * n + 8 ≤ 20 * n`. -/
+theorem majority_complexity : complexity majority_timed := by
+  refine ⟨20, 1, by decide, ?_⟩
+  intro xs
+  change 1 ≤ xs.length → (majority_timed xs).cost ≤ 20 * xs.length
+  intro nonempty
+  have costBound := majority_timed_bound xs
+  omega
+
 end Algorithms.MajorityVote.Impl

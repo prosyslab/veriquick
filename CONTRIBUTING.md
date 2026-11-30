@@ -53,6 +53,6 @@ The instrumentation feature is highly experimental. However, the feature should 
 - [x] [RodCutting](https://go.algorithmexamples.com/web/dynamic-programming/rod-cutting.html)
 - [ ] [Select](https://en.wikipedia.org/wiki/Selection_algorithm)
 - [x] [ActivitySelection](https://en.wikipedia.org/wiki/Activity_selection_problem)
-- [ ] [LCS](https://en.wikipedia.org/wiki/Longest_common_subsequence)
+- [x] [LCS](https://en.wikipedia.org/wiki/Longest_common_subsequence)
 - [ ] [MatrixChain](https://en.wikipedia.org/wiki/Matrix_chain_multiplication)
 
